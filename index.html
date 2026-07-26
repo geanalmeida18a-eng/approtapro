@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Motorista Pro</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2322C55E'/><path d='M6 41 L6 38.8 C6 35.4 8.6 33.6 12 33.2 L19.5 32.5 C22 26.2 26.3 23.2 32.2 23.2 L40.6 23.2 C45.9 23.2 49.6 26.3 52.2 30.8 L57.4 32 C60.3 32.7 61.4 35 61.4 38.8 L61.4 41 Z' fill='%23ffffff'/><path d='M25 32 C27 27.4 30 25.4 33.2 25.4 L39.6 25.4 C42.8 25.4 45.3 27.2 47.3 30.1 L47.9 32 Z' fill='%230f172a' opacity='.3'/><circle cx='20' cy='44' r='6.6' fill='%23ffffff'/><circle cx='45.5' cy='44' r='6.6' fill='%23ffffff'/><circle cx='20' cy='44' r='2.6' fill='%230f172a'/><circle cx='45.5' cy='44' r='2.6' fill='%230f172a'/></svg>">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  /* ===== TEMA ESCURO (padrão) ===== */
+  :root{
+    --bg:#111827; --card:#1F2937; --sidebar:#0F172A; --hover:#374151;
+    --text:#FFFFFF; --sub:#D1D5DB; --aux:#9CA3AF;
+    --green:#22C55E; --red:#EF4444; --blue:#3B82F6; --yellow:#FACC15;
+    --border:#2b3646; --soft:#374151; --grid:#2b3646;
+    --shadow:0 4px 16px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.4);
+    --focus:0 0 0 3px rgba(34,197,94,.35);
+  }
+  /* ===== TEMA CLARO (opcional) ===== */
+  body.light{
+    --bg:#f4f6fa; --card:#ffffff; --sidebar:#ffffff; --hover:#eef2f7;
+    --text:#0f172a; --sub:#475569; --aux:#94a3b8;
+    --green:#16a34a; --blue:#2563eb;
+    --border:#e5e9f0; --soft:#f1f5f9; --grid:#eceff4;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);transition:background .25s,color .25s;-webkit-font-smoothing:antialiased;font-size:15px}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:15px}
+  a{cursor:pointer}
+  .hide{display:none!important}
+  :focus-visible{outline:none;box-shadow:var(--focus);border-radius:12px}
+  .muted{color:var(--sub)}.aux{color:var(--aux)}
+
+  /* ===== LOGIN ===== */
+  .login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-box{width:100%;max-width:390px}
+  .brand-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:28px}
+  .logo{width:58px;height:58px;border-radius:17px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:29px;box-shadow:0 8px 28px rgba(34,197,94,.35)}
+  .brand-hero h1{font-size:25px;margin-top:14px;letter-spacing:-.5px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+  .p6{padding:24px}
+  .field{display:block;margin-bottom:16px}
+  .field>span{display:block;font-size:14px;font-weight:500;color:var(--sub);margin-bottom:6px}
+  .inp{width:100%;padding:13px 16px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);outline:none;transition:.15s}
+  body:not(.light) .inp{background:#111827}
+  .inp::placeholder{color:var(--aux)}
+  .inp:focus{border-color:var(--green);box-shadow:var(--focus)}
+  .inp.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.2)}
+  .errmsg{color:var(--red);font-size:12px;margin-top:5px;font-weight:500}
+  .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:14px;font-size:15px;font-weight:600;transition:.15s;min-height:50px}
+  .btn-primary{background:var(--green);color:#06210f}
+  body:not(.light) .btn-primary{color:#052e14}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-primary:active{transform:scale(.99)}
+  .btn-ghost{border:1px solid var(--border);color:var(--text);background:var(--card)}
+  .btn-ghost:hover{background:var(--hover)}
+  .divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--aux);font-size:12px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
+  .link{color:var(--green);font-weight:600;font-size:14px}
+
+  /* ===== SHELL ===== */
+  .shell{display:flex;max-width:1180px;margin:0 auto}
+  .sidebar{position:sticky;top:0;height:100dvh;width:240px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);padding:16px;overflow-y:auto}
+  .side-brand{display:flex;align-items:center;gap:10px;padding:6px 8px;margin-bottom:22px;font-weight:700;letter-spacing:-.3px}
+  .side-brand .logo{width:36px;height:36px;font-size:19px;border-radius:12px;box-shadow:none}
+  .nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:12px;font-size:14px;font-weight:500;color:var(--sub);text-align:left;transition:.12s;margin-bottom:2px}
+  .nav-item:hover{background:var(--hover);color:var(--text)}
+  .nav-item.active{background:var(--green);color:#052e14;font-weight:600}
+  .nav-item .ic{font-size:17px;width:22px;text-align:center}
+  main{flex:1;min-height:100dvh;padding-bottom:100px}
+  @media(min-width:768px){main{padding-bottom:24px}}
+  header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px;border-bottom:1px solid var(--border);background:var(--bg);backdrop-filter:blur(8px)}
+  .top h2{font-size:19px;letter-spacing:-.4px}
+  .top .date{font-size:12px;color:var(--aux);text-transform:capitalize;margin-top:1px}
+  .icon-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--card);position:relative}
+  .icon-btn:hover{background:var(--hover)}
+  .avatar{width:42px;height:42px;border-radius:12px;background:var(--green);color:#052e14;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .content{padding:20px}
+  .badge-count{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+
+  /* notif dropdown */
+  .notif{position:absolute;top:56px;right:16px;z-index:50;width:320px;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .notif h4{padding:14px 16px;font-size:14px;border-bottom:1px solid var(--border)}
+  .notif-item{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px}
+  .notif-item:last-child{border-bottom:none}
+  .notif-item .ni{font-size:18px}
+
+  /* ===== GRIDS/CARDS ===== */
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  @media(min-width:640px){.g3{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:960px){.g4{grid-template-columns:repeat(4,1fr)}.g-lg2{grid-template-columns:repeat(2,1fr)}.g-lg3{grid-template-columns:repeat(3,1fr)}}
+  .stat{padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow)}
+  .stat .badge{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px}
+  .stat .val{font-size:22px;font-weight:700;letter-spacing:-.5px;margin-top:12px}
+  .stat .lbl{font-size:13px;color:var(--sub);font-weight:500;margin-top:2px}
+  .stat .sub{font-size:12px;font-weight:600;margin-top:3px}
+  .up{color:var(--green)}.down{color:var(--red)}
+  .b-green{background:rgba(34,197,94,.16);color:#4ade80}
+  .b-red{background:rgba(239,68,68,.16);color:#f87171}
+  .b-blue{background:rgba(59,130,246,.16);color:#60a5fa}
+  .b-amber{background:rgba(250,204,21,.16);color:#facc15}
+  .b-dark{background:var(--sidebar);color:#fff}
+  .b-soft{background:var(--hover);color:var(--sub)}
+  body.light .b-green{background:#dcfce7;color:#15803d}
+  body.light .b-red{background:#fee2e2;color:#b91c1c}
+  body.light .b-blue{background:#dbeafe;color:#1d4ed8}
+  body.light .b-amber{background:#fef9c3;color:#a16207}
+  body.light .b-dark{background:#0f172a;color:#fff}
+  .panel{padding:20px;border-radius:16px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow)}
+  .panel h3{font-size:15px;font-weight:600}
+  .flex{display:flex}.between{justify-content:space-between}.center{align-items:center}.wrap{flex-wrap:wrap}
+  .mt{margin-top:14px}.mt2{margin-top:20px}.gap8{gap:8px}.gap12{gap:12px}
+  .maxw{max-width:580px;margin:0 auto}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  .chips{display:grid;gap:8px}
+  .chip{padding:11px 6px;border:1px solid var(--border);border-radius:14px;font-size:13px;font-weight:500;color:var(--sub);transition:.12s;min-height:44px}
+  .chip:hover{background:var(--hover)}
+  .chip.on{border-color:var(--green);background:rgba(34,197,94,.14);color:#4ade80}
+  body.light .chip.on{background:#dcfce7;color:#15803d}
+
+  .pill{padding:8px 16px;border-radius:999px;font-size:14px;font-weight:500;background:var(--hover);color:var(--sub);min-height:38px}
+  .pill.on{background:var(--green);color:#052e14}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}
+
+  .bar{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:12px}
+  .bar>span{display:block;height:100%;border-radius:999px;transition:width 1s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--green),#16a34a)}
+  .bar.warn>span{background:var(--yellow)}
+
+  /* chat */
+  .chat{display:flex;flex-direction:column;height:70dvh;max-width:660px;overflow:hidden;padding:0}
+  .chat-head{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--border)}
+  .chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .bubble{max-width:86%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.45}
+  .bubble.ai{background:var(--hover);align-self:flex-start}
+  .bubble.me{background:var(--green);color:#052e14;align-self:flex-end;font-weight:500}
+  .chat-foot{border-top:1px solid var(--border);padding:12px}
+  .qchip{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:500;background:var(--hover);color:var(--sub);white-space:nowrap}
+
+  .dot{width:10px;height:10px;border-radius:999px;flex-shrink:0}
+  .alert-row{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:10px}
+  .mini-btn{padding:8px 14px;border-radius:11px;font-size:12px;font-weight:600;min-height:36px}
+
+  .switch{position:relative;width:50px;height:29px;border-radius:999px;background:var(--soft);transition:.2s;flex-shrink:0}
+  .switch.on{background:var(--green)}
+  .switch>i{position:absolute;top:4px;left:4px;width:21px;height:21px;border-radius:999px;background:#fff;transition:.2s}
+  .switch.on>i{left:25px}
+
+  /* bottom nav */
+  .bottom{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-around;
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--card);backdrop-filter:blur(10px)}
+  @media(min-width:768px){.bottom{display:none}}
+  .bnav{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--aux);padding:6px 2px;min-height:52px}
+  .bnav.on{color:var(--green)}
+  .bnav .ic{font-size:21px}
+  .fab{width:56px;height:56px;border-radius:19px;background:var(--green);color:#052e14;font-size:28px;display:flex;align-items:center;justify-content:center;transform:translateY(-16px);box-shadow:0 12px 26px rgba(34,197,94,.4)}
+  .fab:active{transform:translateY(-16px) scale(.95)}
+
+  .overlay{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
+  .sheet{width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:20px 20px 32px;animation:up .25s ease}
+  @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .grab{width:42px;height:5px;border-radius:999px;background:var(--soft);margin:0 auto 16px}
+  .sheet-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:16px;font-size:14px;font-weight:500;margin-bottom:8px;text-align:left;min-height:52px}
+  .sheet-item:hover{background:var(--hover)}
+
+  .toast{position:fixed;left:50%;bottom:100px;z-index:60;display:flex;align-items:center;gap:8px;
+    background:#0F172A;color:#fff;padding:13px 18px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:14px;font-weight:500;
+    opacity:0;pointer-events:none;transition:.25s;transform:translateX(-50%) translateY(10px)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media(min-width:768px){.toast{bottom:32px}}
+  .toast .tick{width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .toast.ok .tick{background:var(--green);color:#052e14}
+  .toast.err .tick{background:var(--red);color:#fff}
+
+  /* success fx */
+  #fx{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  .success{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:34px 40px;text-align:center;box-shadow:var(--shadow);animation:pop .3s ease;pointer-events:auto}
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .success svg{width:76px;height:76px;margin:0 auto 8px}
+  .ring{stroke:var(--green);stroke-width:5;fill:none;stroke-dasharray:214;stroke-dashoffset:214;animation:draw .5s ease forwards}
+  .tickpath{stroke:var(--green);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;animation:draw .35s .35s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .success b{font-size:17px}
+
+  .dots i{display:inline-block;width:7px;height:7px;border-radius:999px;background:var(--green);margin:0 2px;animation:bnc 1s infinite}
+  .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  @keyframes bnc{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+  svg{display:block}
+  .legend{display:flex;flex-direction:column;gap:8px;flex:1}
+  .legend .li{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+  .info-box{background:var(--hover);border-radius:14px;padding:14px;font-size:14px;margin-top:12px;line-height:1.6}
+  .kv{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+  input[type=range]{accent-color:var(--green)}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+  /* ===== RESPONSIVO / MOBILE-FIRST ===== */
+  html,body{max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+  *{min-width:0}
+  header.top{gap:10px}
+  header.top>div:first-child{min-width:0;flex:1}
+  .top h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.top>.flex.center.gap8{flex-shrink:0}
+  @media(max-width:767px){
+    .sidebar{display:none}
+    .shell{display:block;max-width:100%}
+    main{min-height:auto;padding-bottom:96px}
+    header.top{padding:12px 14px}
+    .top h2{font-size:16px}
+    .top .date{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .icon-btn{width:38px;height:38px;font-size:16px}
+    .avatar{width:38px;height:38px}
+    .content{padding:14px}
+    .panel{padding:16px}
+    .stat{padding:14px}
+    .stat .val{font-size:19px}
+    .stat .badge{width:36px;height:36px;font-size:17px}
+    .notif{left:10px;right:10px;width:auto;top:60px}
+    .maxw{max-width:100%}
+    .chat{height:66dvh}
+    .pill{padding:7px 13px;font-size:13px}
+    .legend{font-size:12px}
+  }
+  @media(max-width:380px){
+    .g4,.g3,.g-lg3{grid-template-columns:1fr 1fr}
+    .stat .val{font-size:17px}
+    .stat .lbl{font-size:12px}
+    .chip{font-size:12px;padding:10px 3px;min-height:42px}
+    .two{gap:8px}
+    .btn{font-size:14px}
+  }
+</style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="fx"></div>
+  <div id="toast" class="toast ok"><span class="tick">✓</span><span id="toast-msg"></span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+"use strict";
+/* ═════════════════ CONSTANTES ═════════════════ */
+const APPS=["Uber","99","InDrive","Igo","Outro"];
+const EXP_COLORS=["#22C55E","#FACC15","#3B82F6","#EF4444","#9CA3AF","#8B5CF6"];
+const WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const MAINT=["Troca de óleo","Filtro","Pneu","Freio","Suspensão","Alinhamento","Balanceamento","Lavagem","Documentação","Seguro","IPVA","Outro"];
+const KEY="motorista_pro_v2";
+
+/* ═════════════════ LOGO (carro minimalista premium) ═════════════════ */
+const _CAR_BODY="M6 41 L6 38.8 C6 35.4 8.6 33.6 12 33.2 L19.5 32.5 C22 26.2 26.3 23.2 32.2 23.2 L40.6 23.2 C45.9 23.2 49.6 26.3 52.2 30.8 L57.4 32 C60.3 32.7 61.4 35 61.4 38.8 L61.4 41 Z";
+const _CAR_WIN="M25 32 C27 27.4 30 25.4 33.2 25.4 L39.6 25.4 C42.8 25.4 45.3 27.2 47.3 30.1 L47.9 32 Z";
+function carPaths(color){return `<path d="${_CAR_BODY}" fill="${color}"/><path d="${_CAR_WIN}" fill="rgba(0,0,0,.16)"/><circle cx="20" cy="44" r="6.6" fill="${color}"/><circle cx="45.5" cy="44" r="6.6" fill="${color}"/><circle cx="20" cy="44" r="2.7" fill="rgba(0,0,0,.28)"/><circle cx="45.5" cy="44" r="2.7" fill="rgba(0,0,0,.28)"/>`;}
+function carSVG(px,color){return `<svg width="${px}" height="${px}" viewBox="0 0 64 64" fill="none" aria-hidden="true">${carPaths(color||"#fff")}</svg>`;}
+function logoBadge(px){return `<svg width="${px}" height="${px}" viewBox="0 0 64 64" role="img" aria-label="Motorista Pro"><rect width="64" height="64" rx="16" fill="#22C55E"/>${carPaths("#ffffff")}</svg>`;}
+
+/* ═════════════════ HELPERS ═════════════════ */
+const brl=n=>(isFinite(n)?n:0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const num=(n,d=1)=>(isFinite(n)?n:0).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const el=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const daysAgo=d=>{const x=new Date();x.setDate(x.getDate()-d);x.setHours(0,0,0,0);return x;};
+const iso=dt=>{const z=new Date(dt.getTime()-dt.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10);};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d;};
+const isToday=s=>s===iso(today0());
+const parseD=s=>new Date(s+"T00:00:00");
+const inRange=(s,from)=>parseD(s)>=from;
+const between=(s,from,to)=>{const d=parseD(s);return d>=from&&d<to;};
+const hm=min=>Math.floor(min/60)+"h "+String(Math.round(min%60)).padStart(2,"0")+"m";
+
+/* ═════════════════ SEED + MIGRAÇÃO ═════════════════ */
+function seed(){
+  const trips=[],fuel=[],maint=[];let id=1,km=84000;
+  for(let d=29;d>=0;d--){
+    const date=daysAgo(d),dow=date.getDay();
+    const base=(dow===5||dow===6)?10:(dow===1?5:7),n=base+Math.floor(Math.random()*4);
+    for(let i=0;i<n;i++){
+      const app=APPS[Math.floor(Math.random()*4)],dist=+(2+Math.random()*16).toFixed(1);
+      const valor=+(7+dist*(1.6+Math.random()*.9)).toFixed(2),hora=6+Math.floor(Math.random()*16);
+      km+=dist;
+      trips.push({id:id++,valor,app,distancia:dist,tempo:Math.round(dist*(2.2+Math.random()*1.5)),
+        pedagio:Math.random()<.12?+(4+Math.random()*8).toFixed(2):0,estacionamento:0,data:iso(date),hora,obs:""});
+    }
+    if(d%4===0){const litros=+(28+Math.random()*12).toFixed(1),preco=+(5.79+Math.random()*.4).toFixed(2);
+      fuel.push({id:id++,valor:+(litros*preco).toFixed(2),litros,precoLitro:preco,posto:["Shell","Ipiranga","Petrobras"][Math.floor(Math.random()*3)],km:Math.round(km),data:iso(date)});}
+  }
+  maint.push({id:id++,tipo:"Troca de óleo",valor:189.9,data:iso(daysAgo(12)),obs:"Óleo 5W30 + filtro"});
+  maint.push({id:id++,tipo:"Lavagem",valor:45,data:iso(daysAgo(5)),obs:""});
+  maint.push({id:id++,tipo:"Pneu",valor:320,data:iso(daysAgo(20)),obs:"Dianteiro esquerdo"});
+  return{trips,fuel,maint};
+}
+function freshState(){
+  const s=seed();
+  return{trips:s.trips,fuel:s.fuel,maintenance:s.maint,expenses:[],
+    goals:{diaria:350,semanal:2000,mensal:8000},
+    settings:{precoCombustivel:5.89,modelo:"Chevrolet Onix",ano:"2021",consumoMedio:11.5,cidade:"São Paulo",moeda:"BRL",idioma:"pt-BR",dark:true},
+    alerts:[
+      {id:1,tipo:"Troca de óleo",venc:iso(daysAgo(-8)),feito:false},
+      {id:2,tipo:"IPVA",venc:iso(daysAgo(-45)),feito:false},
+      {id:3,tipo:"Seguro",venc:iso(daysAgo(-9)),feito:false},
+      {id:4,tipo:"Revisão",venc:iso(daysAgo(-3)),feito:false},
+      {id:5,tipo:"Licenciamento",venc:iso(daysAgo(-120)),feito:false},
+    ]};
+}
+function migrate(){
+  // aproveita dados da v1 se existirem, aplicando os novos padrões (tema escuro etc.)
+  try{
+    const old=localStorage.getItem("motorista_pro_v1");
+    if(old){const o=JSON.parse(old);const f=freshState();
+      if(o.trips)f.trips=o.trips.map(t=>({pedagio:0,estacionamento:0,...t}));
+      if(o.fuel)f.fuel=o.fuel;if(o.maintenance)f.maintenance=o.maintenance;
+      if(o.goals)f.goals=o.goals;if(o.alerts)f.alerts=o.alerts;
+      return f;}
+  }catch(e){}
+  return freshState();
+}
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);
+    // saneamento de estado (evita telas quebradas se faltar campo)
+    s.settings=Object.assign(freshState().settings,s.settings||{});
+    s.goals=Object.assign({diaria:350,semanal:2000,mensal:8000},s.goals||{});
+    s.trips=(s.trips||[]).map(t=>({pedagio:0,estacionamento:0,obs:"",...t}));
+    s.fuel=s.fuel||[];s.maintenance=s.maintenance||[];s.alerts=s.alerts||[];s.expenses=s.expenses||[];
+    return s;}}catch(e){}
+  const m=migrate();save(m);return m;
+}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s||S));}catch(e){}}
+
+let S=load();
+let logged=false,tab="dashboard",sheetOpen=false,notifOpen=false;
+let reportFilter="Mês",chartMetric="Receita",extraH=3;
+let pendingApp="Uber",pendingMaint="Troca de óleo",pendingExpCat="alimentacao";
+let user=null;
+let customFrom=iso(daysAgo(6)),customTo=iso(today0());
+let chat=[{role:"ai",text:"Oi! Sou seu copiloto financeiro. Pergunte sobre seus ganhos, custos, lucro ou metas."}];
+
+/* ═════════════════ NUVEM (Supabase) — auth + dados isolados por usuário ═════════════════ */
+const _CFG=(typeof window!=="undefined"&&window.SUPABASE_CONFIG)||{};
+const CLOUD=!!(_CFG.url&&_CFG.anonKey&&!/COLE_AQUI/.test(String(_CFG.url))&&!/COLE_AQUI/.test(String(_CFG.anonKey))&&window.supabase&&window.supabase.createClient);
+const sb=CLOUD?window.supabase.createClient(_CFG.url,_CFG.anonKey):null;
+let authMode="login";
+const PLANO_LABEL={free:"Grátis",pro:"Pro",demo:"Demo"};
+
+const mapTripOut=t=>({valor:t.valor,app:t.app,distancia:t.distancia,tempo:t.tempo,pedagio:t.pedagio||0,estacionamento:t.estacionamento||0,gastos:(+t.pedagio||0)+(+t.estacionamento||0),data:t.data,hora:t.hora,obs:t.obs||""});
+const mapFuelOut=f=>({valor:f.valor,litros:f.litros,preco_litro:f.precoLitro,posto:f.posto,km:f.km,data:f.data});
+const mapMaintOut=m=>({tipo:m.tipo,valor:m.valor,data:m.data,obs:m.obs||""});
+const mapExpenseOut=e=>({categoria:e.categoria,descricao:e.desc||"",valor:e.valor,data:e.data});
+
+async function cloudInsert(table,row){try{const {data,error}=await sb.from(table).insert({...row,user_id:user.id}).select().single();if(error)throw error;return data;}catch(e){console.warn("insert",table,e);toast("Não foi possível salvar na nuvem","err");return null;}}
+async function cloudUpsert(table,row){try{const {error}=await sb.from(table).upsert({...row,user_id:user.id});if(error)throw error;}catch(e){console.warn("upsert",table,e);toast("Falha ao sincronizar","err");}}
+function syncSettings(){if(!CLOUD)return;const s=S.settings;cloudUpsert("settings",{preco_combustivel:s.precoCombustivel,consumo_medio:s.consumoMedio,modelo_veiculo:s.modelo,ano_veiculo:s.ano,cidade:s.cidade,moeda:s.moeda,idioma:s.idioma,tema:s.dark?"escuro":"claro"});}
+
+async function loadCloud(){
+  try{
+    const [tr,fu,ma,ex,al,go,se]=await Promise.all([
+      sb.from("trips").select("*").order("data",{ascending:true}),
+      sb.from("fuel_logs").select("*").order("data",{ascending:true}),
+      sb.from("maintenance").select("*").order("data",{ascending:true}),
+      sb.from("expenses").select("*").order("data",{ascending:true}),
+      sb.from("alerts").select("*"),
+      sb.from("goals").select("*").maybeSingle(),
+      sb.from("settings").select("*").maybeSingle(),
+    ]);
+    S.trips=(tr.data||[]).map(t=>({id:t.id,valor:+t.valor,app:t.app,distancia:+t.distancia,tempo:+t.tempo,pedagio:+t.pedagio||0,estacionamento:+t.estacionamento||0,data:t.data,hora:t.hora,obs:t.obs||""}));
+    S.fuel=(fu.data||[]).map(f=>({id:f.id,valor:+f.valor,litros:+f.litros,precoLitro:+f.preco_litro,posto:f.posto,km:f.km,data:f.data}));
+    S.maintenance=(ma.data||[]).map(m=>({id:m.id,tipo:m.tipo,valor:+m.valor,data:m.data,obs:m.obs||""}));
+    S.expenses=(ex.data||[]).map(e=>({id:e.id,categoria:e.categoria,desc:e.descricao||"",valor:+e.valor,data:e.data}));
+    S.alerts=(al.data||[]).map(a=>({id:a.id,tipo:a.tipo,venc:a.vencimento,feito:!!a.feito}));
+    if(go.data)S.goals={diaria:+go.data.diaria,semanal:+go.data.semanal,mensal:+go.data.mensal};
+    if(se.data)S.settings=Object.assign(S.settings,{precoCombustivel:+se.data.preco_combustivel,consumoMedio:+se.data.consumo_medio,modelo:se.data.modelo_veiculo||"",ano:se.data.ano_veiculo||"",cidade:se.data.cidade||"",moeda:se.data.moeda||"BRL",idioma:se.data.idioma||"pt-BR",dark:se.data.tema!=="claro"});
+  }catch(e){console.warn("loadCloud",e);S.trips=[];S.fuel=[];S.maintenance=[];S.expenses=[];S.alerts=[];}
+}
+async function bootstrap(){
+  try{
+    const {data:{user:au}}=await sb.auth.getUser();
+    if(!au){logged=false;renderLogin();return;}
+    let prof=null;try{const r=await sb.from("profiles").select("*").eq("id",au.id).maybeSingle();prof=r.data;}catch(e){}
+    user={id:au.id,nome:(prof&&prof.nome)||(au.user_metadata&&au.user_metadata.nome)||"Motorista",email:au.email,plano:(prof&&prof.plano)||"free"};
+    await loadCloud();logged=true;render();
+  }catch(e){console.warn("bootstrap",e);logged=false;renderLogin();}
+}
+async function authSubmit(){
+  const email=((el("lg_email")&&el("lg_email").value)||"").trim();
+  const senha=(el("lg_pass_i")&&el("lg_pass_i").value)||"";
+  const nome=((el("lg_name")&&el("lg_name").value)||"").trim();
+  if(!CLOUD){ // modo demonstração (sem Supabase configurado)
+    if(authMode==="recover"){toast("No modo demo não há e-mail. Configure o Supabase.");return;}
+    if(authMode==="signup"&&nome)localStorage.setItem("mp_nome",nome);
+    user={nome:localStorage.getItem("mp_nome")||"Motorista",plano:"demo"};logged=true;render();return;
+  }
+  if(!email){toast("Informe o e-mail","err");return;}
+  try{
+    if(authMode==="recover"){const {error}=await sb.auth.resetPasswordForEmail(email);if(error)throw error;toast("Enviamos um link para seu e-mail ✅");authMode="login";renderLogin();return;}
+    if(authMode==="signup"){
+      if(nome.length<2){toast("Informe seu nome","err");return;}
+      if(senha.length<6){toast("Senha de no mínimo 6 caracteres","err");return;}
+      const {error}=await sb.auth.signUp({email,password:senha,options:{data:{nome}}});if(error)throw error;
+      const r=await sb.auth.signInWithPassword({email,password:senha});
+      if(r.error){toast("Conta criada! Confirme o e-mail e faça login.");authMode="login";renderLogin();return;}
+      await bootstrap();return;
+    }
+    const {error}=await sb.auth.signInWithPassword({email,password:senha});if(error)throw error;await bootstrap();
+  }catch(e){toast((e&&e.message)||"Falha na autenticação","err");}
+}
+async function oauthGoogle(){if(!CLOUD){authSubmit();return;}try{const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)throw error;}catch(e){toast("Google não configurado no Supabase","err");}}
+async function logout(){if(CLOUD){try{await sb.auth.signOut();}catch(e){}}user=null;logged=false;S.trips=[];S.fuel=[];S.maintenance=[];S.expenses=[];S.alerts=[];authMode="login";renderLogin();}
+function setAuth(m){authMode=m;renderLogin();}
+function showLoading(msg){el("app").innerHTML=`<div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div class="logo">${carSVG(34,"#fff")}</div><div class="dots"><i></i><i></i><i></i></div><div class="aux" style="font-size:14px">${esc(msg||"Carregando…")}</div></div>`;}
+async function init(){
+  document.body.classList.toggle("light",!S.settings.dark);
+  if(CLOUD){showLoading("Conectando…");try{const {data:{session}}=await sb.auth.getSession();if(session){await bootstrap();return;}}catch(e){console.warn(e);}logged=false;renderLogin();}
+  else{renderLogin();}
+}
+
+/* ═════════════════ MÉTRICAS (cálculos automáticos) ═════════════════ */
+function fuelCostPerKm(){const c=S.settings.consumoMedio||1;return (S.settings.precoCombustivel||0)/c;}
+function agg(trips){
+  const ganhos=trips.reduce((a,t)=>a+t.valor,0);
+  const km=trips.reduce((a,t)=>a+(+t.distancia||0),0);
+  const tempo=trips.reduce((a,t)=>a+(+t.tempo||0),0);
+  const pedagio=trips.reduce((a,t)=>a+(+t.pedagio||0),0);
+  const estac=trips.reduce((a,t)=>a+(+t.estacionamento||0),0);
+  const custoComb=km*fuelCostPerKm();
+  return{ganhos,km,tempo,pedagio,estac,custoComb,n:trips.length};
+}
+function maintSum(from,to){return S.maintenance.filter(m=>to?between(m.data,from,to):inRange(m.data,from)).reduce((a,m)=>a+m.valor,0);}
+function lucroOf(a,maint){return a.ganhos-a.custoComb-a.pedagio-a.estac-maint;}
+
+function metrics(){
+  const t0=today0(),ontem=daysAgo(1),week=daysAgo(6),month=daysAgo(29),year=daysAgo(364),tomorrow=daysAgo(-1);
+  const T=S.trips;
+  const tToday=T.filter(t=>isToday(t.data)),tWeek=T.filter(t=>inRange(t.data,week)),tMonth=T.filter(t=>inRange(t.data,month)),tYear=T.filter(t=>inRange(t.data,year));
+  const aToday=agg(tToday),aWeek=agg(tWeek),aMonth=agg(tMonth),aYear=agg(tYear);
+  const mHoje=maintSum(t0,tomorrow),mWeek=maintSum(week),mMonth=maintSum(month),mYear=maintSum(year);
+
+  const lucroHoje=lucroOf(aToday,mHoje),lucroSemana=lucroOf(aWeek,mWeek),lucroMes=lucroOf(aMonth,mMonth),lucroAno=lucroOf(aYear,mYear);
+
+  // série 30 dias (ganhos + lucro)
+  const serie=[];for(let d=29;d>=0;d--){const day=iso(daysAgo(d));const dt=T.filter(t=>t.data===day);const a=agg(dt);serie.push({label:day.slice(8,10)+"/"+day.slice(5,7),value:+a.ganhos.toFixed(2)});}
+
+  // despesas por categoria (mês)
+  const expMonth=(S.expenses||[]).filter(e=>inRange(e.data,month));
+  const expBy=c=>expMonth.filter(e=>e.categoria===c).reduce((a,e)=>a+(+e.valor||0),0);
+  const alim=+expBy("alimentacao").toFixed(2), outros=+expBy("outros").toFixed(2);
+  const pie=[
+    {name:"Combustível",value:+aMonth.custoComb.toFixed(2)},
+    {name:"Manutenção",value:+mMonth.toFixed(2)},
+    {name:"Pedágios",value:+aMonth.pedagio.toFixed(2)},
+    {name:"Estacionamento",value:+aMonth.estac.toFixed(2)},
+    {name:"Alimentação",value:alim},
+    {name:"Outros",value:outros},
+  ].filter(x=>x.value>0);
+  const despMes=aMonth.custoComb+mMonth+aMonth.pedagio+aMonth.estac+alim+outros;
+
+  // insights
+  const byDow=WD.map((w,i)=>{const dt=tMonth.filter(x=>parseD(x.data).getDay()===i);const a=agg(dt);return{name:w,total:+a.ganhos.toFixed(2),lucro:+lucroOf(a,0).toFixed(2)};});
+  const melhorDia=[...byDow].sort((a,b)=>b.total-a.total)[0];
+  const horas={};tMonth.forEach(t=>horas[t.hora]=(horas[t.hora]||0)+t.valor);
+  const melhorHora=Object.entries(horas).sort((a,b)=>b[1]-a[1])[0];
+  // top 3 horários
+  const topHoras=Object.entries(horas).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const byApp={};tMonth.forEach(t=>{if(!byApp[t.app])byApp[t.app]={ganhos:0,km:0,ped:0};byApp[t.app].ganhos+=t.valor;byApp[t.app].km+=+t.distancia||0;byApp[t.app].ped+=+t.pedagio||0;});
+  const appLucro=Object.entries(byApp).map(([k,v])=>[k,v.ganhos-v.km*fuelCostPerKm()-v.ped]).sort((a,b)=>b[1]-a[1]);
+  const melhorApp=appLucro[0];
+
+  const mediaCorrida=aMonth.n?aMonth.ganhos/aMonth.n:0;
+  const lucroKm=aMonth.km?lucroMes/aMonth.km:0;
+  const horasMes=aMonth.tempo/60;
+  const lucroHora=horasMes?lucroMes/horasMes:0;
+
+  // consumo real dos abastecimentos
+  const fSorted=[...S.fuel].filter(f=>f.km).sort((a,b)=>a.km-b.km);
+  let consumoReal=S.settings.consumoMedio;
+  if(fSorted.length>=2){const first=fSorted[0].km,last=fSorted[fSorted.length-1].km,litrosTot=fSorted.slice(1).reduce((a,f)=>a+f.litros,0);if(litrosTot>0)consumoReal=(last-first)/litrosTot;}
+
+  return{aToday,aWeek,aMonth,aYear,mHoje,
+    ganhosHoje:aToday.ganhos,lucroHoje,corridasHoje:aToday.n,kmHoje:aToday.km,tempoHoje:aToday.tempo,custoCombHoje:aToday.custoComb,
+    lucroSemana,lucroMes,lucroAno,ganhosMes:aMonth.ganhos,ganhosSemana:aWeek.ganhos,
+    serie,pie,despMes,byDow,melhorDia,melhorHora,topHoras,melhorApp,appLucro,
+    mediaCorrida,lucroKm,lucroHora,custoKm:fuelCostPerKm(),consumoReal,horasMes,corridasMes:aMonth.n,kmMes:aMonth.km};
+}
+
+/* ═════════════════ GRÁFICOS SVG ═════════════════ */
+function areaChart(series,color="#22C55E",w=560,h=200){
+  if(!series.length)return emptyChart(h);
+  const vals=series.map(s=>s.value),max=Math.max(...vals,1);
+  const pl=6,pr=6,pt=12,pb=22,iw=w-pl-pr,ih=h-pt-pb,n=series.length;
+  const X=i=>pl+(n<=1?iw/2:(i/(n-1))*iw),Y=v=>pt+ih-(v/max)*ih;
+  let d="";series.forEach((s,i)=>d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(s.value).toFixed(1)+" ");
+  const area=d+"L"+X(n-1).toFixed(1)+" "+(pt+ih)+" L"+X(0).toFixed(1)+" "+(pt+ih)+" Z";
+  let grid="";for(let g=0;g<=3;g++){const y=pt+(ih/3)*g;grid+=`<line x1="${pl}" y1="${y}" x2="${w-pr}" y2="${y}" stroke="var(--grid)"/>`;}
+  let lbl="";series.forEach((s,i)=>{if(i%6===0||i===n-1)lbl+=`<text x="${X(i)}" y="${h-6}" font-size="10" fill="var(--aux)" text-anchor="middle">${s.label}</text>`;});
+  const gid="ag"+Math.random().toString(36).slice(2,7);
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfico de linha" style="width:100%;height:auto;display:block">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".35"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<path d="${area}" fill="url(#${gid})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>${lbl}</svg>`;
+}
+function lineChart(series,key="total",w=560,h=200){
+  const vals=series.map(s=>s[key]),max=Math.max(...vals,1);
+  const pl=6,pr=6,pt=12,pb=22,iw=w-pl-pr,ih=h-pt-pb,n=series.length;
+  const X=i=>pl+(i/(n-1))*iw,Y=v=>pt+ih-(v/max)*ih;
+  let d="",dots="";series.forEach((s,i)=>{d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(s[key]).toFixed(1)+" ";dots+=`<circle cx="${X(i)}" cy="${Y(s[key])}" r="3.5" fill="#22C55E"/>`;});
+  let grid="";for(let g=0;g<=3;g++){const y=pt+(ih/3)*g;grid+=`<line x1="${pl}" y1="${y}" x2="${w-pr}" y2="${y}" stroke="var(--grid)"/>`;}
+  let lbl="";series.forEach((s,i)=>lbl+=`<text x="${X(i)}" y="${h-6}" font-size="11" fill="var(--aux)" text-anchor="middle">${s.name}</text>`);
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" style="width:100%;height:auto;display:block">${grid}<path d="${d}" fill="none" stroke="#22C55E" stroke-width="2.5"/>${dots}${lbl}</svg>`;
+}
+function barsChart(series,w=560,h=200){
+  const max=Math.max(...series.map(s=>s.value),1),n=series.length;
+  const pl=6,pr=6,pt=10,pb=22,iw=w-pl-pr,ih=h-pt-pb,bw=iw/n*.6;
+  let bars="",lbl="";
+  series.forEach((s,i)=>{const x=pl+(i+.5)*(iw/n)-bw/2,bh=(s.value/max)*ih,y=pt+ih-bh;
+    bars+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(bh,1)}" rx="4" fill="#22C55E" opacity="${.55+.45*(s.value/max)}"/>`;
+    lbl+=`<text x="${pl+(i+.5)*(iw/n)}" y="${h-6}" font-size="11" fill="var(--aux)" text-anchor="middle">${s.name}</text>`;});
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" style="width:100%;height:auto;display:block">${bars}${lbl}</svg>`;
+}
+function donut(data,size=170){
+  const total=data.reduce((a,d)=>a+d.value,0)||1,r=size/2,ir=r*.58;let a0=-Math.PI/2,paths="";
+  data.forEach((d,i)=>{const f=d.value/total,a1=a0+f*2*Math.PI,large=(a1-a0)>Math.PI?1:0;
+    const x0=r+r*Math.cos(a0),y0=r+r*Math.sin(a0),x1=r+r*Math.cos(a1),y1=r+r*Math.sin(a1);
+    const xi1=r+ir*Math.cos(a1),yi1=r+ir*Math.sin(a1),xi0=r+ir*Math.cos(a0),yi0=r+ir*Math.sin(a0);
+    paths+=`<path d="M${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1} L${xi1} ${yi1} A${ir} ${ir} 0 ${large} 0 ${xi0} ${yi0} Z" fill="${EXP_COLORS[i%5]}"/>`;a0=a1;});
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Distribuição de despesas">${paths}</svg>`;
+}
+function emptyChart(h=200){return `<div style="height:${h}px;display:flex;align-items:center;justify-content:center;color:var(--aux);font-size:14px">Sem dados no período — cadastre uma corrida.</div>`;}
+
+/* ═════════════════ TELAS ═════════════════ */
+function statCard(emoji,tone,val,lbl,sub,subcls){
+  return `<div class="stat"><div class="badge ${tone}">${emoji}</div><div class="val">${val}</div><div class="lbl">${lbl}</div>${sub?`<div class="sub ${subcls||"up"}">${sub}</div>`:""}</div>`;
+}
+function screenDashboard(m){
+  const metaPct=Math.min(100,Math.round(m.ganhosHoje/(S.goals.diaria||1)*100));
+  const falta=Math.max(0,S.goals.diaria-m.ganhosHoje);
+  return `
+  <div class="grid g4">
+    ${statCard("💰","b-green",brl(m.ganhosHoje),"Ganhos hoje")}
+    ${statCard("💵","b-dark",brl(m.lucroHoje),"Lucro hoje")}
+    ${statCard("⭐","b-blue",m.corridasHoje,"Corridas hoje")}
+    ${statCard("🚗","b-amber",num(m.kmHoje,0)+" km","KM hoje")}
+    ${statCard("⏱️","b-soft",hm(m.tempoHoje),"Tempo online hoje")}
+    ${statCard("⛽","b-red",brl(m.custoCombHoje),"Combustível hoje","estimado","aux")}
+    ${statCard("📅","b-green",brl(m.lucroSemana),"Lucro da semana")}
+    ${statCard("📈","b-blue",brl(m.lucroMes),"Lucro do mês")}
+  </div>
+
+  <div class="panel mt2">
+    <div class="flex between center"><h3>🎯 Meta diária</h3><b style="${metaPct>=100?"color:var(--green)":""}">${metaPct}%</b></div>
+    <div class="muted" style="font-size:14px;margin-top:4px">${brl(m.ganhosHoje)} de ${brl(S.goals.diaria)}${falta>0?` · faltam <b style="color:var(--green)">${brl(falta)}</b>`:` · <b style="color:var(--green)">batida! 🎉</b>`}</div>
+    <div class="bar ${metaPct<100?"":""}"><span style="width:${metaPct}%"></span></div>
+  </div>
+
+  <div class="grid g3 mt2">
+    ${statCard("📆","b-soft",brl(m.lucroMes),"Lucro do mês")}
+    ${statCard("🗓️","b-soft",brl(m.lucroAno),"Lucro anual")}
+    ${statCard("🧮","b-green",brl(m.mediaCorrida),"Média por corrida")}
+  </div>
+
+  <div class="panel mt2">
+    <div class="flex between center"><div><h3>Ganhos — últimos 30 dias</h3><div class="aux" style="font-size:13px;margin-top:2px">Média diária ${brl(m.ganhosMes/30)}</div></div></div>
+    <div class="mt">${areaChart(m.serie)}</div>
+  </div>
+
+  <div class="grid g-lg2 mt2">
+    <div class="panel"><h3>Despesas do mês</h3>
+      <div class="flex center mt gap12">
+        <div>${m.pie.length?donut(m.pie):emptyChart(170)}</div>
+        <div class="legend">${m.pie.map((e,i)=>`<div class="li"><span class="flex center gap8"><span class="dot" style="background:${EXP_COLORS[i%5]}"></span>${e.name}</span><b>${brl(e.value)}</b></div>`).join("")}</div>
+      </div>
+      <div class="info-box"><div class="kv"><span class="muted">Total de despesas</span><b style="color:var(--red)">${brl(m.despMes)}</b></div></div>
+    </div>
+    <div class="panel"><h3>Eficiência</h3>
+      <div class="mt" style="display:flex;flex-direction:column;gap:10px">
+        <div class="kv"><span class="muted">Lucro por KM</span><b style="color:var(--green)">${brl(m.lucroKm)}</b></div>
+        <div class="kv"><span class="muted">Lucro por hora</span><b style="color:var(--green)">${brl(m.lucroHora)}</b></div>
+        <div class="kv"><span class="muted">Custo por KM (combustível)</span><b>${brl(m.custoKm)}</b></div>
+        <div class="kv"><span class="muted">Consumo médio real</span><b>${num(m.consumoReal)} km/l</b></div>
+        <div class="kv"><span class="muted">Horas trabalhadas (mês)</span><b>${num(m.horasMes,0)}h</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g-lg3 mt2">
+    <div class="panel"><h3>📅 Melhores dias da semana</h3><div class="mt">${barsChart(m.byDow.map(d=>({name:d.name,value:d.total})),520,180)}</div></div>
+    <div class="panel"><h3>⏰ Melhores horários</h3>
+      <div class="mt" style="display:flex;flex-direction:column;gap:8px">
+        ${m.topHoras.length?m.topHoras.map((h,i)=>`<div class="kv"><span class="muted">${["🥇","🥈","🥉"][i]} ${h[0]}h às ${(+h[0]+1)}h</span><b>${brl(h[1])}</b></div>`).join(""):`<span class="aux">Sem dados</span>`}
+      </div>
+    </div>
+    <div class="panel"><h3>🚗 App que mais lucra</h3>
+      <div class="mt" style="display:flex;flex-direction:column;gap:8px">
+        ${m.appLucro.length?m.appLucro.map(a=>`<div class="kv"><span class="muted">${a[0]}</span><b style="color:var(--green)">${brl(a[1])}</b></div>`).join(""):`<span class="aux">Sem dados</span>`}
+      </div>
+    </div>
+  </div>`;
+}
+function selectStr(id,current,opts,tmpl){
+  const cols=typeof tmpl==="number"?`repeat(${tmpl},1fr)`:tmpl;
+  return `<div class="chips" style="grid-template-columns:${cols}">${opts.map(o=>`<button class="chip ${o===current?"on":""}" onclick="pick('${id}','${o.replace(/'/g,"\\'")}')">${o}</button>`).join("")}</div>`;
+}
+function screenCorrida(){
+  return `<div class="panel maxw"><h3 style="font-size:18px">Cadastrar corrida</h3><div class="aux mt" style="font-size:14px;margin-bottom:16px">Registre em segundos ao terminar a viagem.</div>
+    <label class="field"><span>Valor recebido (R$) *</span><input class="inp" id="t_valor" type="number" inputmode="decimal" placeholder="0,00" style="font-size:22px;font-weight:600" oninput="clr(this)"><div class="errmsg hide" id="e_t_valor">Informe o valor recebido.</div></label>
+    <div class="field"><span>Aplicativo</span>${selectStr("app",pendingApp,APPS,"repeat(auto-fit,minmax(64px,1fr))")}</div>
+    <div class="two"><label class="field"><span>Distância (km)</span><input class="inp" id="t_dist" type="number" inputmode="decimal" placeholder="0"></label>
+      <div class="field"><span>Tempo</span><div class="two"><input class="inp" id="t_h" type="number" inputmode="numeric" placeholder="h" min="0"><input class="inp" id="t_m" type="number" inputmode="numeric" placeholder="min" min="0"></div></div></div>
+    <div class="two"><label class="field"><span>Pedágio (R$)</span><input class="inp" id="t_ped" type="number" inputmode="decimal" placeholder="0,00"></label>
+      <label class="field"><span>Estacionamento (R$)</span><input class="inp" id="t_est" type="number" inputmode="decimal" placeholder="0,00"></label></div>
+    <label class="field"><span>Data</span><input class="inp" id="t_data" type="date" value="${iso(today0())}"></label>
+    <label class="field"><span>Observações</span><input class="inp" id="t_obs" placeholder="Opcional"></label>
+    <button class="btn btn-primary" onclick="saveTrip()" style="font-size:16px">✓ Salvar corrida</button></div>`;
+}
+function screenAbastecimento(){
+  const m=metrics();
+  return `<div class="panel maxw"><h3 style="font-size:18px">Cadastrar abastecimento</h3><div class="aux mt" style="font-size:14px;margin-bottom:16px">Consumo, autonomia e custo/km calculados automaticamente.</div>
+    <div class="two"><label class="field"><span>Valor pago (R$) *</span><input class="inp" id="f_valor" type="number" inputmode="decimal" placeholder="0,00" oninput="fuelCalc('valor');clr(this)"><div class="errmsg hide" id="e_f_valor">Informe o valor.</div></label>
+      <label class="field"><span>Litros</span><input class="inp" id="f_litros" type="number" inputmode="decimal" placeholder="0" oninput="fuelCalc('litros')"></label></div>
+    <div class="two"><label class="field"><span>Preço/litro (R$)</span><input class="inp" id="f_preco" type="number" step="0.01" value="${S.settings.precoCombustivel}" oninput="fuelCalc('preco')"></label>
+      <label class="field"><span>KM atual (hodômetro)</span><input class="inp" id="f_km" type="number" inputmode="numeric" placeholder="0"></label></div>
+    <label class="field"><span>Posto</span><input class="inp" id="f_posto" placeholder="Ex.: Shell"></label>
+    <label class="field"><span>Data</span><input class="inp" id="f_data" type="date" value="${iso(today0())}"></label>
+    <div class="info-box"><div class="kv"><span class="muted">Consumo médio atual</span><b>${num(m.consumoReal)} km/l</b></div>
+      <div class="kv"><span class="muted">Autonomia por tanque (≈45L)</span><b>${num(m.consumoReal*45,0)} km</b></div>
+      <div class="kv"><span class="muted">Custo de combustível por km</span><b>${brl(m.custoKm)}</b></div></div>
+    <button class="btn btn-primary mt" onclick="saveFuel()">✓ Salvar abastecimento</button></div>`;
+}
+function screenManutencao(){
+  return `<div class="panel maxw"><h3 style="font-size:18px">Cadastrar manutenção</h3><div class="aux mt" style="font-size:14px;margin-bottom:16px">Tudo entra automaticamente nos relatórios.</div>
+    <div class="field"><span>Categoria</span>${selectStr("maint",pendingMaint,MAINT,3)}</div>
+    <label class="field"><span>Valor (R$) *</span><input class="inp" id="m_valor" type="number" inputmode="decimal" placeholder="0,00" oninput="clr(this)"><div class="errmsg hide" id="e_m_valor">Informe o valor.</div></label>
+    <label class="field"><span>Data</span><input class="inp" id="m_data" type="date" value="${iso(today0())}"></label>
+    <label class="field"><span>Observações</span><input class="inp" id="m_obs" placeholder="Opcional"></label>
+    <button class="btn btn-primary" onclick="saveMaint()">✓ Salvar manutenção</button></div>`;
+}
+function reportRange(){
+  const t0=today0(),tomorrow=daysAgo(-1);
+  switch(reportFilter){
+    case"Hoje":return{from:t0,to:tomorrow};
+    case"Ontem":return{from:daysAgo(1),to:t0};
+    case"Semana":return{from:daysAgo(6),to:tomorrow};
+    case"Mês":return{from:daysAgo(29),to:tomorrow};
+    case"Ano":return{from:daysAgo(364),to:tomorrow};
+    case"Personalizado":{const f=parseD(customFrom),t=parseD(customTo);t.setDate(t.getDate()+1);return{from:f,to:t};}
+  }
+}
+function daySeriesForReport(from,to,metric){
+  const out=[];const d=new Date(from);let guard=0;const days=Math.round((to-from)/864e5);
+  const step=days>60?Math.ceil(days/60):1;
+  while(d<to&&guard++<400){
+    const s=iso(d),next=new Date(d);next.setDate(d.getDate()+step);
+    const trips=S.trips.filter(t=>between(t.data,d,next));const a=agg(trips);const maint=maintSum(d,next);
+    const exp=(S.expenses||[]).filter(e=>between(e.data,d,next)).reduce((s,e)=>s+(+e.valor||0),0);
+    let v;switch(metric){case"Receita":v=a.ganhos;break;case"Lucro":v=lucroOf(a,maint)-exp;break;
+      case"Despesas":v=a.custoComb+a.pedagio+a.estac+maint+exp;break;case"KM":v=a.km;break;
+      case"Corridas":v=a.n;break;case"Horas":v=a.tempo/60;break;}
+    out.push({label:s.slice(8,10)+"/"+s.slice(5,7),value:+(+v).toFixed(2)});
+    d.setDate(d.getDate()+step);
+  }
+  return out;
+}
+function screenRelatorios(){
+  const filters=["Hoje","Ontem","Semana","Mês","Ano","Personalizado"];
+  const metricsList=["Receita","Lucro","Despesas","KM","Corridas","Horas"];
+  const {from,to}=reportRange();
+  const trips=S.trips.filter(x=>between(x.data,from,to));
+  const a=agg(trips);const maint=maintSum(from,to);
+  const expSum=(S.expenses||[]).filter(x=>between(x.data,from,to)).reduce((s,e)=>s+(+e.valor||0),0);
+  const receita=a.ganhos,despesas=a.custoComb+a.pedagio+a.estac+maint+expSum,lucro=receita-despesas;
+  const series=daySeriesForReport(from,to,chartMetric);
+  const custom=reportFilter==="Personalizado";
+  return `<div class="panel"><div class="pills">${filters.map(f=>`<button class="pill ${f===reportFilter?"on":""}" onclick="setFilter('${f}')">${f}</button>`).join("")}</div>
+    ${custom?`<div class="two mt"><label class="field" style="margin:0"><span>De</span><input class="inp" type="date" value="${customFrom}" onchange="customFrom=this.value;render()"></label><label class="field" style="margin:0"><span>Até</span><input class="inp" type="date" value="${customTo}" onchange="customTo=this.value;render()"></label></div>`:""}</div>
+    <div class="grid g3 mt2">
+      ${statCard("💰","b-green",brl(receita),"Receita")}
+      ${statCard("💵","b-dark",brl(lucro),"Lucro")}
+      ${statCard("📉","b-red",brl(despesas),"Despesas")}
+      ${statCard("⭐","b-blue",a.n,"Corridas")}
+      ${statCard("⏱️","b-amber",hm(a.tempo),"Horas trabalhadas")}
+      ${statCard("🚗","b-soft",num(a.km,0)+" km","KM rodados")}
+    </div>
+    <div class="panel mt2"><div class="flex between center wrap gap8"><h3>Gráfico por período</h3>
+      <div class="pills">${metricsList.map(mm=>`<button class="pill ${mm===chartMetric?"on":""}" style="padding:5px 12px;font-size:13px;min-height:32px" onclick="chartMetric='${mm}';render()">${mm}</button>`).join("")}</div></div>
+      <div class="mt">${series.length?areaChart(series,chartMetric==="Despesas"?"#EF4444":"#22C55E"):emptyChart()}</div></div>
+    <div class="panel mt2"><h3>Exportar</h3>
+      <div class="grid g3 mt"><button class="btn btn-ghost" onclick="exportPDF()">📄 PDF</button><button class="btn btn-ghost" onclick="exportExcel()">📊 Excel</button><button class="btn btn-ghost" onclick="exportCSV()">📁 CSV</button></div>
+      <div class="aux" style="font-size:12px;margin-top:10px">Exporta as corridas do período selecionado (${trips.length} registro(s)).</div></div>`;
+}
+function previsao(atual,meta,mediaDiaria){
+  if(atual>=meta)return "Meta já atingida 🎉";
+  if(mediaDiaria<=0)return "Cadastre corridas para estimar";
+  const dias=Math.ceil((meta-atual)/mediaDiaria);
+  const dt=new Date();dt.setDate(dt.getDate()+dias);
+  return `≈ ${dias} dia(s) · ${dt.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})}`;
+}
+function screenMetas(m){
+  const md=m.ganhosMes/30;
+  const its=[["diaria","Meta diária",m.ganhosHoje,md],["semanal","Meta semanal",m.ganhosSemana,md*7],["mensal","Meta mensal",m.ganhosMes,m.ganhosMes]];
+  return its.map(([k,lbl,atual,proj])=>{
+    const alvo=S.goals[k]||1,pct=Math.min(100,Math.round(atual/alvo*100)),falta=Math.max(0,alvo-atual);
+    return `<div class="panel" style="margin-bottom:14px"><div class="flex between center"><div><h3>${lbl}</h3><div class="aux" style="font-size:14px;margin-top:2px">${brl(atual)} de ${brl(alvo)}</div></div><span style="font-size:26px;font-weight:700;${pct>=100?"color:var(--green)":""}">${pct}%</span></div>
+      <div class="bar ${pct<60?"warn":""}"><span style="width:${pct}%"></span></div>
+      <div class="flex between mt" style="font-size:13px"><span class="muted">Faltam <b style="color:var(--green)">${brl(falta)}</b></span><span class="muted">Previsão: <b>${previsao(atual,alvo,md)}</b></span></div>
+      <div class="flex center mt gap8"><span class="aux" style="font-size:14px">Definir alvo:</span><input class="inp" style="width:140px;padding:8px 12px" type="number" value="${S.goals[k]}" onchange="S.goals.${k}=+this.value||0"></div></div>`;
+  }).join("")+`<button class="btn btn-primary" style="max-width:280px" onclick="saveGoals()">✓ Salvar metas</button>`;
+}
+function screenCalc(m){
+  const gph=m.lucroHora||25,faltaHoje=Math.max(0,S.goals.diaria-m.ganhosHoje),combDia=m.custoKm*(m.kmMes/30);
+  return `<div class="grid g4">
+    ${statCard("📈","b-green",brl(m.lucroKm),"Lucro por km","líquido no mês","aux")}
+    ${statCard("⏱️","b-soft",brl(m.lucroHora),"Lucro por hora","~"+num(m.horasMes,0)+"h no mês","aux")}
+    ${statCard("⚙️","b-soft",brl(m.custoKm),"Custo por km","só combustível","aux")}
+    ${statCard("⛽","b-amber",brl(combDia),"Combustível/dia","estimativa","aux")}
+  </div>
+  <div class="panel mt2"><h3>🎯 Quanto preciso trabalhar hoje?</h3>
+    <div class="aux mt" style="font-size:14px">Meta diária de ${brl(S.goals.diaria)}. Você já fez ${brl(m.ganhosHoje)}.</div>
+    <div class="info-box">${faltaHoje>0?`Faltam <b style="color:var(--green)">${brl(faltaHoje)}</b> — cerca de <b>${num(faltaHoje/gph,1)}h</b> no seu ritmo de ${brl(gph)}/h.`:`<b style="color:var(--green)">Meta do dia batida! 🎉</b>`}</div></div>
+  <div class="panel mt2"><h3>⚡ Se eu trabalhar mais <span id="ex_h">${extraH}</span>h, quanto ganho?</h3>
+    <input type="range" min="1" max="10" value="${extraH}" style="width:100%;margin-top:16px" oninput="extraH=+this.value;renderExtra()" aria-label="Horas extras">
+    <div class="flex between center mt"><span class="aux" style="font-size:14px" id="ex_lbl">${extraH} hora(s) extras</span><span id="ex_val" style="font-size:22px;font-weight:700;color:var(--green)">≈ ${brl(extraH*gph)}</span></div></div>`;
+}
+function screenAlertas(){
+  const hoje=today0(),sorted=[...S.alerts].sort((a,b)=>parseD(a.venc)-parseD(b.venc));
+  const st=v=>{const d=Math.round((parseD(v)-hoje)/864e5);
+    if(d<0)return{txt:`Vencido há ${-d} dias`,c:"var(--red)",dot:"var(--red)"};
+    if(d<=15)return{txt:`Vence em ${d} dias`,c:"var(--yellow)",dot:"var(--yellow)"};
+    return{txt:`Em ${d} dias`,c:"var(--aux)",dot:"var(--green)"};};
+  return `<div class="alert-row"><div class="flex center gap12"><div class="badge b-green">🔔</div><div><div style="font-weight:600;font-size:14px">Notificações automáticas ativas</div><div class="aux" style="font-size:12px">Avisamos antes de cada vencimento e quando a meta é batida.</div></div></div></div>`+
+    sorted.map(a=>{const s=st(a.venc);return `<div class="alert-row" style="${a.feito?"opacity:.5":""}">
+      <div class="flex center gap12"><span class="dot" style="background:${s.dot}"></span><div><div style="font-weight:500;font-size:15px">${a.tipo}</div><div style="font-size:12px;color:${s.c}">${a.feito?"Resolvido":s.txt} · ${a.venc.split("-").reverse().join("/")}</div></div></div>
+      <button class="mini-btn" style="${a.feito?"background:var(--soft);color:var(--sub)":"background:var(--green);color:#052e14"}" onclick="toggleAlert(${a.id})">${a.feito?"Reabrir":"Resolver"}</button></div>`;}).join("");
+}
+function screenIA(){
+  const quick=["Quanto estou lucrando?","Amanhã quanto preciso fazer?","Estou gastando muito?","Qual meu custo por km?"];
+  return `<div class="panel chat">
+    <div class="chat-head"><div class="badge b-green" style="width:36px;height:36px">✨</div><div><div style="font-weight:600;font-size:14px">Copiloto Motorista Pro</div><div class="aux" style="font-size:12px">Responde com base nos seus dados</div></div></div>
+    <div class="chat-body" id="chatBody">${chat.map(b=>`<div class="bubble ${b.role==="me"?"me":"ai"}">${esc(b.text)}</div>`).join("")}</div>
+    <div class="chat-foot">
+      <div class="flex gap8" style="overflow-x:auto;padding-bottom:8px">${quick.map(q=>`<button class="qchip" onclick="askAI('${q}')">${q}</button>`).join("")}</div>
+      <div class="flex center gap8"><input class="inp" id="aiInput" placeholder="Pergunte alguma coisa…" onkeydown="if(event.key==='Enter')askAI()" aria-label="Pergunta"><button class="icon-btn" style="background:var(--green);color:#052e14;border:none;width:46px;height:46px" onclick="askAI()" aria-label="Enviar">➤</button></div>
+    </div></div>`;
+}
+function screenConfig(){
+  const s=S.settings;
+  const nome=(user&&user.nome)||"Motorista", emailU=(user&&user.email)||(CLOUD?"":"conta local"), planoU=(user&&user.plano)?(PLANO_LABEL[user.plano]||user.plano):"Demo";
+  return `<div class="panel maxw"><h3 style="font-size:18px">Configurações</h3>
+    <div class="flex center gap12 mt2" style="border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:16px">
+      <div class="avatar" style="width:44px;height:44px">${esc((nome.charAt(0)||"M").toUpperCase())}</div>
+      <div style="min-width:0;flex:1"><div style="font-weight:600">${esc(nome)}</div><div class="aux" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(emailU)}</div></div>
+      <span class="pill on" style="min-height:0;padding:4px 12px;font-size:12px">${esc(planoU)}</span>
+    </div>
+    <div class="flex between center" style="border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:16px">
+      <span style="font-weight:500;font-size:14px">${s.dark?"🌙 Tema escuro":"☀️ Tema claro"}</span>
+      <button class="switch ${s.dark?"on":""}" onclick="toggleTheme()" aria-label="Alternar tema"><i></i></button></div>
+    <div class="two"><label class="field"><span>Preço do combustível</span><input class="inp" id="s_preco" type="number" step="0.01" value="${s.precoCombustivel}"></label>
+      <label class="field"><span>Consumo médio (km/l)</span><input class="inp" id="s_consumo" type="number" step="0.1" value="${s.consumoMedio}"></label></div>
+    <label class="field"><span>Modelo do veículo</span><input class="inp" id="s_modelo" value="${esc(s.modelo)}"></label>
+    <div class="two"><label class="field"><span>Ano</span><input class="inp" id="s_ano" value="${esc(s.ano)}"></label>
+      <label class="field"><span>Cidade</span><input class="inp" id="s_cidade" value="${esc(s.cidade)}"></label></div>
+    <div class="two"><label class="field"><span>Moeda</span><select class="inp" id="s_moeda"><option ${s.moeda==="BRL"?"selected":""}>BRL</option><option ${s.moeda==="USD"?"selected":""}>USD</option><option ${s.moeda==="EUR"?"selected":""}>EUR</option></select></label>
+      <label class="field"><span>Idioma</span><select class="inp" id="s_idioma"><option value="pt-BR" ${s.idioma==="pt-BR"?"selected":""}>Português</option><option value="en" ${s.idioma==="en"?"selected":""}>English</option><option value="es" ${s.idioma==="es"?"selected":""}>Español</option></select></label></div>
+    <button class="btn btn-primary" onclick="saveSettings()">✓ Salvar configurações</button>
+    <button class="btn btn-ghost mt" onclick="resetData()">↺ Restaurar dados de exemplo</button>
+    <button class="btn btn-ghost mt" onclick="logout()" style="color:var(--red)">↩ Sair da conta</button></div>`;
+}
+
+const NAV=[["dashboard","🏠","Início"],["corrida","➕","Corrida"],["abastecimento","⛽","Abastecer"],["manutencao","🔧","Manutenção"],["despesa","💸","Despesa"],
+  ["relatorios","📊","Relatórios"],["metas","🎯","Metas"],["calculadoras","🧮","Calculadoras"],["alertas","🔔","Alertas"],
+  ["ia","⚡","Copiloto IA"],["config","⚙️","Configurações"]];
+const TITLES=Object.fromEntries(NAV.map(n=>[n[0],n[2]]));
+
+function screenFor(m){
+  switch(tab){
+    case"dashboard":return screenDashboard(m);
+    case"corrida":return screenCorrida();
+    case"abastecimento":return screenAbastecimento();
+    case"manutencao":return screenManutencao();
+    case"despesa":return screenDespesa();
+    case"relatorios":return screenRelatorios();
+    case"metas":return screenMetas(m);
+    case"calculadoras":return screenCalc(m);
+    case"alertas":return screenAlertas();
+    case"ia":return screenIA();
+    case"config":return screenConfig();
+    default:return screenDashboard(m);
+  }
+}
+
+/* ═════════════════ NOTIFICAÇÕES ═════════════════ */
+function notifications(m){
+  const out=[];const hoje=today0();
+  if(m.ganhosHoje>=S.goals.diaria)out.push(["🎉","Meta diária atingida","Parabéns, você bateu a meta de hoje!"]);
+  S.alerts.filter(a=>!a.feito).forEach(a=>{const d=Math.round((parseD(a.venc)-hoje)/864e5);
+    if(d<0)out.push(["⚠️",a.tipo,`Vencido há ${-d} dias`]);
+    else if(d<=15)out.push(["🔔",a.tipo,`Vence em ${d} dias`]);});
+  return out;
+}
+
+/* ═════════════════ RENDER ═════════════════ */
+function render(){
+  document.body.classList.toggle("light",!S.settings.dark);
+  if(!logged){renderLogin();return;}
+  const m=metrics();
+  const uname=(user&&user.nome)?user.nome:"Motorista";const first=uname.split(" ")[0];
+  const planoLabel=(user&&user.plano)?(PLANO_LABEL[user.plano]||user.plano):"";
+  const dateStr=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  const notifs=notifications(m);
+  const bottomIdx=["dashboard","relatorios",null,"metas","config"];
+  el("app").innerHTML=`
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-brand"><div class="logo">${carSVG(22,"#fff")}</div>Motorista Pro</div>
+      <nav aria-label="Menu">${NAV.map(n=>`<button class="nav-item ${tab===n[0]?"active":""}" onclick="go('${n[0]}')" aria-current="${tab===n[0]?"page":"false"}"><span class="ic">${n[1]}</span>${n[2]}</button>`).join("")}</nav>
+    </aside>
+    <main>
+      <header class="top"><div class="flex center gap12"><div class="logo" style="width:38px;height:38px;border-radius:12px;flex-shrink:0;box-shadow:none">${carSVG(24,"#fff")}</div><div><h2>${TITLES[tab]||"Início"}</h2><div class="date">Olá, ${esc(first)} 👋${planoLabel?` · ${planoLabel}`:""}</div></div></div>
+        <div class="flex center gap8">
+          <button class="icon-btn" onclick="notifOpen=!notifOpen;render()" aria-label="Notificações">🔔${notifs.length?`<span class="badge-count">${notifs.length}</span>`:""}</button>
+          <button class="icon-btn" onclick="toggleTheme()" aria-label="Alternar tema">${S.settings.dark?"☀️":"🌙"}</button>
+          <div class="avatar">${esc((first.charAt(0)||"M").toUpperCase())}</div></div></header>
+      ${notifOpen?`<div class="notif"><h4>Notificações</h4>${notifs.length?notifs.map(n=>`<div class="notif-item"><span class="ni">${n[0]}</span><div><b>${n[1]}</b><div class="aux" style="font-size:12px">${n[2]}</div></div></div>`).join(""):`<div class="notif-item aux">Tudo em dia ✅</div>`}</div>`:""}
+      <div class="content">${screenFor(m)}</div>
+    </main>
+  </div>
+  <nav class="bottom" aria-label="Navegação inferior">
+    ${bottomIdx.map(id=>{if(id===null)return `<button class="fab" onclick="openSheet()" aria-label="Adicionar">＋</button>`;
+      const n=NAV.find(x=>x[0]===id);return `<button class="bnav ${tab===id?"on":""}" onclick="go('${id}')"><span class="ic">${n[1]}</span>${n[2]}</button>`;}).join("")}
+  </nav>
+  ${sheetOpen?sheetHTML():""}`;
+  if(tab==="ia"){const cb=el("chatBody");if(cb)cb.scrollTop=cb.scrollHeight;}
+  if(tab==="corrida"){const v=el("t_valor");if(v)setTimeout(()=>v.focus(),50);}
+}
+function sheetHTML(){
+  const items=[["corrida","➕","Nova corrida"],["abastecimento","⛽","Abastecimento"],["manutencao","🔧","Manutenção"],["despesa","💸","Despesa"],["metas","🎯","Metas"],["calculadoras","🧮","Calculadoras"],["alertas","🔔","Alertas"],["config","⚙️","Configurações"]];
+  return `<div class="overlay" onclick="closeSheet()"><div class="sheet" onclick="event.stopPropagation()" role="dialog" aria-label="Registrar">
+    <div class="grab"></div><h3 style="font-size:15px;font-weight:600;margin-bottom:12px">O que deseja registrar?</h3>
+    ${items.map(i=>`<button class="sheet-item" onclick="go('${i[0]}');closeSheet()"><span style="font-size:18px">${i[1]}</span>${i[2]}<span style="margin-left:auto;color:var(--aux)">›</span></button>`).join("")}</div></div>`;
+}
+function renderLogin(){
+  const T={login:"Entrar",signup:"Criar conta",recover:"Recuperar senha"};
+  const showPass=authMode!=="recover", showName=authMode==="signup";
+  const gsvg=`<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84Z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38Z"/></svg>`;
+  el("app").innerHTML=`<div class="login"><div class="login-box">
+    <div class="brand-hero"><div class="logo">${carSVG(34,"#fff")}</div><h1>Motorista Pro</h1><div class="aux mt" style="font-size:14px">Seu lucro real, em poucos toques.</div></div>
+    <div class="card p6">
+      <h2 style="font-size:18px">${T[authMode]}</h2>
+      <div class="aux" style="font-size:14px;margin-top:2px">${authMode==="recover"?"Enviaremos um link de redefinição.":"Controle ganhos, gastos e lucro."}</div>
+      <div style="margin-top:20px">
+        ${showName?`<label class="field"><span>Nome</span><input class="inp" id="lg_name" placeholder="Como quer ser chamado?" autocomplete="name"></label>`:""}
+        <label class="field"><span>E-mail</span><input class="inp" id="lg_email" type="email" placeholder="voce@email.com" value="${CLOUD?"":"motorista@exemplo.com"}" autocomplete="email"></label>
+        ${showPass?`<label class="field"><span>Senha</span><input class="inp" id="lg_pass_i" type="password" placeholder="••••••••" autocomplete="${authMode==="signup"?"new-password":"current-password"}" onkeydown="if(event.key==='Enter')authSubmit()"></label>`:""}
+      </div>
+      <button class="btn btn-primary" onclick="authSubmit()"><span>🔓</span> ${authMode==="recover"?"Enviar link":T[authMode]}</button>
+      ${authMode!=="recover"?`<div class="divider">ou</div><button class="btn btn-ghost" onclick="oauthGoogle()">${gsvg} Continuar com Google</button>`:""}
+      <div style="text-align:center;margin-top:20px;font-size:14px">
+        ${authMode==="login"?`<a class="link" onclick="setAuth('recover')">Esqueci a senha</a> · <a class="link" onclick="setAuth('signup')">Criar conta</a>`:`<a class="link" onclick="setAuth('login')">Voltar para o login</a>`}
+      </div>
+      ${!CLOUD?`<div class="aux" style="font-size:11px;text-align:center;margin-top:16px;line-height:1.5;border-top:1px solid var(--border);padding-top:14px">⚠️ Modo demonstração — dados só neste navegador.<br>Configure o <b>supabase-config.js</b> para login real e multiusuário.</div>`:""}
+    </div></div></div>`;
+}
+
+/* ═════════════════ AÇÕES ═════════════════ */
+function doLogin(){authSubmit();}
+function go(t){tab=t;notifOpen=false;render();window.scrollTo(0,0);}
+function pick(id,val){if(id==="app")pendingApp=val;else if(id==="maint")pendingMaint=val;else if(id==="exp")pendingExpCat=val;render();}
+function openSheet(){sheetOpen=true;render();}
+function closeSheet(){sheetOpen=false;render();}
+function toggleTheme(){S.settings.dark=!S.settings.dark;save();syncSettings();render();}
+function toggleAlert(id){const a=S.alerts.find(x=>x.id===id);if(a){a.feito=!a.feito;save();if(CLOUD)sb.from("alerts").update({feito:a.feito}).eq("id",id).then(()=>{});render();}}
+function setFilter(f){reportFilter=f;render();}
+function clr(inp){inp.classList.remove("err");const e=el("e_"+inp.id);if(e)e.classList.add("hide");}
+function invalid(id){const inp=el(id);if(inp){inp.classList.add("err");const e=el("e_"+id);if(e)e.classList.remove("hide");inp.focus();}toast("Confira os campos destacados","err");}
+function renderExtra(){const m=metrics();const gph=m.lucroHora||25;el("ex_lbl").textContent=extraH+" hora(s) extras";el("ex_h").textContent=extraH;el("ex_val").textContent="≈ "+brl(extraH*gph);}
+function fuelCalc(src){const v=el("f_valor"),l=el("f_litros"),p=el("f_preco");if(!v||!l||!p)return;
+  if((src==="litros"||src==="preco")&&+l.value>0&&+p.value>0)v.value=(+l.value* +p.value).toFixed(2);
+  if(src==="valor"&&+l.value>0)p.value=(+v.value/+l.value).toFixed(3);}
+
+function saveTrip(){
+  const valor=parseFloat(el("t_valor").value);
+  if(!(valor>0))return invalid("t_valor");
+  const tempo=(+el("t_h").value||0)*60+(+el("t_m").value||0);
+  const obj={id:Date.now(),valor,app:pendingApp,distancia:+el("t_dist").value||0,tempo,
+    pedagio:+el("t_ped").value||0,estacionamento:+el("t_est").value||0,data:el("t_data").value,hora:new Date().getHours(),obs:el("t_obs").value};
+  S.trips.push(obj);save();
+  if(CLOUD)cloudInsert("trips",mapTripOut(obj)).then(r=>{if(r)obj.id=r.id;});
+  pendingApp="Uber";success("Corrida salva!","dashboard");
+}
+function saveFuel(){
+  const valor=parseFloat(el("f_valor").value);if(!(valor>0))return invalid("f_valor");
+  const obj={id:Date.now(),valor,litros:+el("f_litros").value||0,precoLitro:+el("f_preco").value||0,posto:el("f_posto").value,km:+el("f_km").value||0,data:el("f_data").value};
+  S.fuel.push(obj);save();
+  if(CLOUD)cloudInsert("fuel_logs",mapFuelOut(obj)).then(r=>{if(r)obj.id=r.id;});
+  success("Abastecimento salvo!","dashboard");
+}
+function saveMaint(){
+  const valor=parseFloat(el("m_valor").value);if(!(valor>0))return invalid("m_valor");
+  const obj={id:Date.now(),tipo:pendingMaint,valor,data:el("m_data").value,obs:el("m_obs").value};
+  S.maintenance.push(obj);save();
+  if(CLOUD)cloudInsert("maintenance",mapMaintOut(obj)).then(r=>{if(r)obj.id=r.id;});
+  pendingMaint="Troca de óleo";success("Manutenção salva!","dashboard");
+}
+function saveGoals(){save();if(CLOUD)cloudUpsert("goals",{diaria:S.goals.diaria,semanal:S.goals.semanal,mensal:S.goals.mensal});toast("Metas atualizadas");render();}
+function saveSettings(){
+  const s=S.settings;
+  s.precoCombustivel=+el("s_preco").value||0;s.consumoMedio=+el("s_consumo").value||1;
+  s.modelo=el("s_modelo").value;s.ano=el("s_ano").value;s.cidade=el("s_cidade").value;
+  s.moeda=el("s_moeda").value;s.idioma=el("s_idioma").value;
+  save();syncSettings();toast("Configurações salvas");render();
+}
+function screenDespesa(){
+  const cats=[["alimentacao","🍔 Alimentação"],["outros","🧾 Outros"]];
+  return `<div class="panel maxw"><h3 style="font-size:18px">Cadastrar despesa</h3><div class="aux mt" style="font-size:14px;margin-bottom:16px">Alimentação e outros gastos do dia a dia. (Combustível e manutenção têm telas próprias.)</div>
+    <div class="field"><span>Categoria</span><div class="chips" style="grid-template-columns:1fr 1fr">${cats.map(c=>`<button class="chip ${pendingExpCat===c[0]?"on":""}" onclick="pick('exp','${c[0]}')">${c[1]}</button>`).join("")}</div></div>
+    <label class="field"><span>Valor (R$) *</span><input class="inp" id="x_valor" type="number" inputmode="decimal" placeholder="0,00" oninput="clr(this)"><div class="errmsg hide" id="e_x_valor">Informe o valor.</div></label>
+    <label class="field"><span>Descrição</span><input class="inp" id="x_desc" placeholder="Ex.: Almoço, lavagem, etc."></label>
+    <label class="field"><span>Data</span><input class="inp" id="x_data" type="date" value="${iso(today0())}"></label>
+    <button class="btn btn-primary" onclick="saveExpense()">✓ Salvar despesa</button></div>`;
+}
+function saveExpense(){
+  const valor=parseFloat(el("x_valor").value);if(!(valor>0))return invalid("x_valor");
+  const obj={id:Date.now(),categoria:pendingExpCat,desc:el("x_desc").value,valor,data:el("x_data").value};
+  S.expenses.push(obj);save();
+  if(CLOUD)cloudInsert("expenses",mapExpenseOut(obj)).then(r=>{if(r)obj.id=r.id;});
+  pendingExpCat="alimentacao";success("Despesa salva!","dashboard");
+}
+function resetData(){if(confirm("Restaurar os dados de exemplo? Seus registros atuais serão substituídos."))
+  {const dark=S.settings.dark;S=freshState();S.settings.dark=dark;save();toast("Dados restaurados");go("dashboard");}}
+
+function success(msg,next){
+  el("fx").innerHTML=`<div class="success"><svg viewBox="0 0 80 80"><circle class="ring" cx="40" cy="40" r="34"/><path class="tickpath" d="M25 41 L36 52 L56 30"/></svg><b>${esc(msg)}</b></div>`;
+  setTimeout(()=>{el("fx").innerHTML="";if(next)go(next);},1150);
+}
+
+/* IA local */
+function askAI(q){const input=el("aiInput");const text=(q||(input?input.value:"")||"").trim();if(!text)return;
+  chat.push({role:"me",text});chat.push({role:"ai",text:aiReply(text)});render();}
+function aiReply(q){const m=metrics(),p=q.toLowerCase();
+  if(p.includes("lucr"))return `Seu lucro líquido no mês é ${brl(m.lucroMes)} (receita ${brl(m.ganhosMes)} menos ${brl(m.despMes)} de despesas). Hoje você já lucrou ${brl(m.lucroHoje)}.`;
+  if(p.includes("amanh")||p.includes("preciso")||p.includes("meta"))return `Para bater a meta diária de ${brl(S.goals.diaria)}, com custo por km de ${brl(m.custoKm)}, mire faturar cerca de ${brl(S.goals.diaria*1.2)} em corridas. Foque nas ${m.melhorHora?m.melhorHora[0]:"18"}h, seu melhor horário.`;
+  if(p.includes("gast")||p.includes("despes"))return `Suas despesas do mês somam ${brl(m.despMes)} — ${brl(m.aMonth.custoComb)} de combustível e o restante em pedágios, manutenção e outros. Isso é ${Math.round(m.despMes/(m.ganhosMes||1)*100)}% do que faturou.`;
+  if(p.includes("km")||p.includes("custo"))return `Seu custo por km é ${brl(m.custoKm)} (combustível). Rodando ${num(m.kmMes,0)} km no mês, dá ${brl(m.aMonth.custoComb)}. Seu lucro por km é ${brl(m.lucroKm)}.`;
+  if(p.includes("hora"))return `Você fez ${num(m.horasMes,0)}h no mês, com lucro por hora de ${brl(m.lucroHora)}. Seu melhor horário é ${m.melhorHora?m.melhorHora[0]:"?"}h.`;
+  if(p.includes("dia")||p.includes("melhor")||p.includes("app"))return `Seu dia mais lucrativo é ${m.melhorDia?m.melhorDia.name:"?"} e o app que mais rende é ${m.melhorApp?m.melhorApp[0]:"?"}.`;
+  return `No mês você faturou ${brl(m.ganhosMes)} com lucro de ${brl(m.lucroMes)}. Média por corrida ${brl(m.mediaCorrida)}. Pergunte sobre lucro, custo por km, gastos, horas ou metas.`;}
+
+/* Exportações */
+function periodTrips(){const {from,to}=reportRange();return S.trips.filter(x=>between(x.data,from,to)).sort((a,b)=>a.data.localeCompare(b.data));}
+function download(name,mime,content){try{const b=new Blob(["\ufeff"+content],{type:mime});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);toast("Arquivo gerado ✅");}catch(e){toast("Não foi possível exportar","err");}}
+function csvRows(){const t=periodTrips();const head=["Data","Aplicativo","Valor","KM","Tempo(min)","Pedagio","Estacionamento","Observacoes"];
+  const rows=t.map(x=>[x.data,x.app,num(x.valor,2),num(x.distancia,1),x.tempo,num(x.pedagio||0,2),num(x.estacionamento||0,2),(x.obs||"").replace(/[\n;]/g," ")]);return{head,rows,t};}
+function exportCSV(){const {head,rows}=csvRows();const csv=[head.join(";")].concat(rows.map(r=>r.join(";"))).join("\n");download("corridas_"+reportFilter.toLowerCase()+".csv","text/csv;charset=utf-8",csv);}
+function exportExcel(){const {head,rows}=csvRows();const html=`<table border=1><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+  download("corridas_"+reportFilter.toLowerCase()+".xls","application/vnd.ms-excel",html);}
+function exportPDF(){
+  const {from,to}=reportRange();const t=periodTrips();const a=agg(t);const maint=maintSum(from,to);const desp=a.custoComb+a.pedagio+a.estac+maint;
+  const win=window.open("","_blank");
+  if(!win){toast("Permita pop-ups para gerar o PDF","err");return;}
+  win.document.write(`<html><head><title>Relatório Motorista Pro</title><meta charset="utf-8"><style>
+    body{font-family:system-ui,Arial;padding:32px;color:#111}h1{color:#16a34a;margin:0 0 4px}
+    .sub{color:#666;margin-bottom:20px}.cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+    .c{border:1px solid #e5e5e5;border-radius:12px;padding:12px 16px;min-width:130px}.c b{font-size:18px;display:block}
+    table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #e5e5e5;padding:6px 8px;text-align:left}th{background:#f5f5f5}
+    @media print{button{display:none}}</style></head><body>
+    <h1>Motorista Pro</h1><div class="sub">Relatório · ${reportFilter} · gerado em ${new Date().toLocaleDateString("pt-BR")}</div>
+    <div class="cards">
+      <div class="c"><span>Receita</span><b>${brl(a.ganhos)}</b></div>
+      <div class="c"><span>Lucro</span><b style="color:#16a34a">${brl(a.ganhos-desp)}</b></div>
+      <div class="c"><span>Despesas</span><b style="color:#ef4444">${brl(desp)}</b></div>
+      <div class="c"><span>Corridas</span><b>${a.n}</b></div>
+      <div class="c"><span>KM</span><b>${num(a.km,0)}</b></div>
+      <div class="c"><span>Horas</span><b>${hm(a.tempo)}</b></div>
+    </div>
+    <table><tr><th>Data</th><th>App</th><th>Valor</th><th>KM</th><th>Tempo</th><th>Pedágio</th></tr>
+    ${t.map(x=>`<tr><td>${x.data.split("-").reverse().join("/")}</td><td>${x.app}</td><td>${brl(x.valor)}</td><td>${num(x.distancia,1)}</td><td>${x.tempo}min</td><td>${brl(x.pedagio||0)}</td></tr>`).join("")}
+    </table><br><button onclick="window.print()" style="padding:10px 18px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer">Imprimir / Salvar PDF</button>
+    </body></html>`);
+  win.document.close();toast("Relatório aberto — use Imprimir → PDF");
+}
+
+let toastTimer;
+function toast(msg,type){const el0=el("toast");el0.className="toast "+(type==="err"?"err":"ok")+" show";el("toast-msg").textContent=msg;
+  el0.querySelector(".tick").textContent=type==="err"?"!":"✓";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el0.classList.remove("show"),2400);}
+
+/* fechar notificações ao tocar fora */
+document.addEventListener("click",e=>{if(notifOpen&&!e.target.closest(".notif")&&!e.target.closest('[aria-label="Notificações"]')){notifOpen=false;render();}},true);
+
+init();
+</script>
+</body>
+</html>
